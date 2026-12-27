@@ -1,15 +1,6 @@
-# lobby.sh
-# shell script to test RESTful lobby server lobby.js
-#
-#  $ npm run lobby
-#
-# Then in a new shell window:
-#
-#  $ . lobby.sh
-#
-# More automation to check the results -- eliminate manual review of logs
-# each curl script start a new session -- should mimic running from same session
-#
+# From the repository root, run npm run matchmaker in one terminal
+# and sh tests/mm-init.sh in another. See doc/matchmaker.openapi.yaml.
+# This resets the local lobby and starts a new session for each curl request.
 
 echo 1
 curl -i -H "Accept: application/json" -H "Content-Type: application/json" -X GET localhost:4999/hello

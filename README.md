@@ -42,6 +42,27 @@ keyboard or touchscreen.  There is no information in the client that can let the
 So, while the server handles all the plysics, the client handles all the rendering, and interprets
 user commands.  Simple.
 
+## Lobby (matchmaker) API
+
+The [OpenAPI reference](doc/matchmaker.openapi.yaml) describes the HTTP routes in
+[`js/matchmaker.js`](js/matchmaker.js), including response examples and test helpers.
+The lobby keeps one open challenge per session in memory.
+
+Run `npm ci` and `npm run matchmaker` from the repository root. In another terminal,
+try this on a fresh local server:
+
+```sh
+curl -c lobby.cookies -X POST http://localhost:4999/new
+curl -b lobby.cookies -X POST http://localhost:4999/new
+curl http://localhost:4999/ls
+curl http://localhost:4999/count
+curl -b lobby.cookies -X DELETE http://localhost:4999/rm/101
+```
+
+The second POST reuses the `spacewar` cookie and replaces challenge 100 with 101,
+so the count stays at 1. To remove a challenge, use its `number` field from the
+list. The keys in that list are session IDs.
+
 ## Scalability
 
 Key the the concept of the game is that it should scale to WWW proportions.  How does the program

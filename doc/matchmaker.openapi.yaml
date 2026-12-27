@@ -1,0 +1,137 @@
+openapi: 3.0.3
+info:
+  title: Spacewar! lobby (matchmaker)
+  version: 1.0.0
+  description: |
+    Start `js/matchmaker.js` with `npm run matchmaker` from the repository root.
+    The server creates a session and sends a `spacewar` cookie on the first
+    request. Send it back to reuse the session. All sessions see the same
+    in-memory list of challenges. Restarting the server clears the list.
+    None of these operations takes a request body.
+servers:
+  - url: http://localhost:4999
+paths:
+  /hello:
+    get:
+      summary: Check that the lobby is responding
+      responses:
+        '200':
+          description: Greeting
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    example: hello
+  /new:
+    post:
+      summary: Issue a challenge for this session
+      description: |
+        Each request assigns a new number, starting at 100. If this session
+        already has a challenge, the new one replaces it.
+      parameters:
+        - $ref: '#/components/parameters/Session'
+      responses:
+        '200':
+          $ref: '#/components/responses/Challenges'
+  /ls:
+    get:
+      summary: List all open challenges
+      responses:
+        '200':
+          $ref: '#/components/responses/Challenges'
+  /count:
+    get:
+      summary: Count open challenges
+      responses:
+        '200':
+          description: A single JSON number
+          content:
+            application/json:
+              schema:
+                type: integer
+                minimum: 0
+              example: 1
+  /rm/{number}:
+    delete:
+      summary: Remove a challenge by number
+      description: An unknown number leaves the list unchanged and still returns 200.
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: The challenge's number field, written as at least three digits.
+          schema:
+            type: string
+            pattern: '^[0-9]{3,}$'
+          example: '100'
+      responses:
+        '200':
+          $ref: '#/components/responses/Challenges'
+        '404':
+          description: The path does not match the route (for example, /rm/99).
+          content:
+            text/html:
+              schema:
+                type: string
+  /test:
+    put:
+      tags: [Testing]
+      summary: Count visits to this test route in the current session
+      parameters:
+        - $ref: '#/components/parameters/Session'
+      responses:
+        '200':
+          description: A welcome message on the first visit and a visit count thereafter
+          content:
+            text/html:
+              schema:
+                type: string
+              example: you visited this page 2 times.
+  /test-reset:
+    put:
+      tags: [Testing]
+      summary: Clear all sessions' challenges and restart numbering at 100
+      description: Use only on a disposable test server. Visit counts are preserved.
+      responses:
+        '200':
+          description: Empty challenge map
+          content:
+            application/json:
+              schema:
+                type: object
+                maxProperties: 0
+              example: {}
+components:
+  parameters:
+    Session:
+      name: spacewar
+      in: cookie
+      description: Reuse the cookie returned in Set-Cookie to continue a session.
+      schema:
+        type: string
+  responses:
+    Challenges:
+      description: All open challenges keyed by session ID. An empty lobby returns {}.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties:
+              type: object
+              required: [number, issued]
+              properties:
+                number:
+                  type: integer
+                  minimum: 100
+                issued:
+                  type: integer
+                  format: int64
+                  description: Time the challenge was issued in milliseconds since the Unix epoch.
+          example:
+            exampleSession:
+              number: 100
+              issued: 1700000000000

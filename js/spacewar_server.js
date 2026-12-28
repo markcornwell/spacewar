@@ -16,7 +16,7 @@
 //-----------------------------------------------------------------------------------------------------------
 
 import { SHIP_SCALE, STAR_ENABLE, STAR_RADIUS, WEDGE, WEDGE_FLAME, ROTATION_DELTA, TIME_DELTA } from './parm.js'
-import { Missile, missile_hit} from './missile.js'
+import { Missile, missile_hit, missile_hits_star } from './missile.js'
 import { Ship, ship_burn } from './ship.js'
 import { Star, star_gravity } from './star.js'
 import { space } from './draw.js'
@@ -114,6 +114,9 @@ function step(control, everybody) {
 // * destroy any ships colliding with another ship  --TBD
 // * destroy any missiles colliding with missiles  -- tbd
 
+   const survivesStar = body => !STAR_ENABLE || body.tag != "missile" || !missile_hits_star(body, star, dt);
+   // Remove absorbed missiles before checking for hits on ships.
+   everybody = everybody.filter(survivesStar);
    const missiles = everybody.filter(body => body.tag == "missile");
    const ships    = everybody.filter(body => body.tag == "ship");
 
@@ -153,7 +156,7 @@ function step(control, everybody) {
                                     ? Missile(body) 
                                     : null );
 
-    const new_missiles = everybody.map(missile_fire).filter(x => x!=null);
+    const new_missiles = everybody.map(missile_fire).filter(x => x!=null).filter(survivesStar);
 
     return everybody
             .filter(body=> (body.tag != "ship" || body_distance(body,star) > star.radius))    // ships destroyed by star

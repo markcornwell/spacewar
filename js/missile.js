@@ -18,6 +18,16 @@ export function Missile(ship) {
 		life: MISSILE_LIFE
 	}}
 
+// Check the closest point on this tick's path, before wrapping at the screen edge.
+export function missile_hits_star(missile, star, dt) {
+	const x = missile.x - star.x;
+	const y = missile.y - star.y;
+	const { dx, dy } = missile;
+	const speedSquared = dx*dx + dy*dy;
+	const t = speedSquared === 0 ? 0 : Math.max(0, Math.min(dt, -(x*dx + y*dy) / speedSquared));
+	return (x + dx*t)**2 + (y + dy*t)**2 <= star.radius**2;
+}
+
 // returns true if the ship is hit by the missile
 export function missile_hit(missile,body,dt) {    // -> ship | null
 	if (body.tag != "ship") {
